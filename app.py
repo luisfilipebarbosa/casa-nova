@@ -172,7 +172,9 @@ def get_params():
         'bank': float(ws['B2'].value or 0),
         'cash': float(ws['B3'].value or 0),
         'loan1': float(ws['B5'].value or 100_000),
-        'loan2': float(ws['B6'].value or 150_000),
+        'loan2': float(ws['B6'].value or 120_000),
+        'loan3': float(ws['B15'].value or 0),
+        'loan_total': float(ws['B11'].value or 310_000),
         'da':   float(ws['B7'].value or 163_000),
     }
 
@@ -624,10 +626,18 @@ def build_assistant_snapshot():
                      ' (original) mantém-se como referência.')
     lines.append('')
     lines.append('## Financiamento')
-    lines.append(f'- Empréstimo aprovado (linha de crédito): €310,000.00')
+    drawn = params['loan1'] + params['loan2'] + params['loan3']
+    lines.append(f'- Empréstimo aprovado (linha de crédito): €{params["loan_total"]:,.2f}')
     lines.append(f'- Tranches libertadas: €{params["loan1"]:,.2f} (2025-02-21)'
-                 f' + €{params["loan2"]:,.2f} (2026-05-12) = €{params["loan1"]+params["loan2"]:,.2f}')
-    lines.append(f'- Margem de crédito ainda disponível: €{310000-params["loan1"]-params["loan2"]:,.2f}')
+                 f' + €{params["loan2"]:,.2f} (2026-05-12)'
+                 + (f' + €{params["loan3"]:,.2f} (2026-11-18, última)' if params['loan3'] else '')
+                 + f' = €{drawn:,.2f}')
+    # O que ainda pode ser levantado vem do forecast (0 depois da última tranche),
+    # não de aprovado − libertado: o resto da linha não vai ser libertado.
+    linha = f['linha'] if f else params['loan_total'] - drawn
+    lines.append(f'- Empréstimo ainda por levantar: €{linha:,.2f}'
+                 + (f' (os restantes €{params["loan_total"]-drawn:,.2f} da linha não serão libertados)'
+                    if params['loan_total'] - drawn > linha else ''))
     lines.append(f'- Contribuição Dona Ana: €{params["da"]:,.2f} (totalmente entregue)')
     lines.append('')
     lines.append('## Orçamento vs real por categoria (valores c/IVA excepto indicação)')

@@ -31,7 +31,7 @@ YNAB_BANK   = 24466.27
 YNAB_CASH   = 16700.00
 LOAN_DATE1  = date(2025, 2, 21)
 LOAN_AMT1   = 100_000
-LOAN_AMT2   = 150_000          # planned
+LOAN_AMT2   = 120_000          # released 2026-05-12
 DA_TOTAL    = 163_000
 
 # IVA settings
@@ -204,6 +204,7 @@ def build_params(wb):
         'loan_d':      "'⚙️ Parâmetros'!B4",
         'loan1':       "'⚙️ Parâmetros'!B5",
         'loan2':       "'⚙️ Parâmetros'!B6",
+        'loan3':       "'⚙️ Parâmetros'!B15",
         'da':          "'⚙️ Parâmetros'!B7",
         'iva_rate':    "'⚙️ Parâmetros'!B8",
         'total_civa':  "'⚙️ Parâmetros'!B10",
@@ -257,8 +258,8 @@ def build_dashboard(wb, p):
     # Projected final and overrun — formulas filled in after budget table (rows unknown here)
     kpi(ws, r, 1, 'Custo projectado conclusão', '', EUR, ORANGE_F)
     projected_row = r
-    kpi(ws, r, 7, 'Empréstimo MG — 2ª tranche (levantada)',
-        f'={p["loan2"]}')
+    kpi(ws, r, 7, 'Empréstimo MG — 2ª + 3ª tranche (levantadas)',
+        f'={p["loan2"]}+{p["loan3"]}')
     r += 1
     kpi(ws, r, 1, 'Derrapagem (categorias acima do orçamento)', '', EUR, RED_F)
     overrun_kpi_row = r
@@ -457,10 +458,13 @@ def build_dashboard(wb, p):
     kpi(ws, r, 7, 'Pago via Cash  ⚠ incompleto até Conta estar 100%',
         f'=SUMIF({G}!G:G,"Cash",{G}!B:B)')
     r += 1
-    kpi(ws, r, 1, 'Total financiamento previsto (DA + 1ª + 2ª tranche)',
-        f'={p["da"]}+{p["loan1"]}+{p["loan2"]}', vbg=BLUE_LIGHT)
+    kpi(ws, r, 1, 'Empréstimo 3ª tranche (nov 2026, última)',
+        f'={p["loan3"]}')
     kpi(ws, r, 7, 'Sem Conta preenchida',
         f'=SUMIF({G}!G:G,"",{G}!B:B)', vbg=ORANGE_F)
+    r += 1
+    kpi(ws, r, 1, 'Total financiamento (DA + 1ª + 2ª + 3ª tranche)',
+        f'={p["da"]}+{p["loan1"]}+{p["loan2"]}+{p["loan3"]}', vbg=BLUE_LIGHT)
     r += 1
     loan_consumed_f = (
         f'=MIN({p["loan1"]},'
@@ -576,7 +580,7 @@ def build_forecast(wb):
     kpi(ws, 8, 1, 'Folga máxima (só base)',                '=B4-B5')
     kpi(ws, 9, 1, 'Custo final estimado — mínimo',         '=B3+B5')
     kpi(ws, 10, 1, 'Custo final estimado — máximo',        '=B3+B6')
-    ws.cell(4, 4, f'Caixa = {P}!B13 (YNAB, categoria Casa Nova) · empréstimo = B11 − B5 − B6').font = Font(italic=True, size=9, color='808080')
+    ws.cell(4, 4, f'Caixa = {P}!B13 (YNAB, categoria Casa Nova) · empréstimo por levantar = B14 (0 desde a 3ª tranche, a última)').font = Font(italic=True, size=9, color='808080')
     ws.freeze_panes = 'A3'
     return ws
 
@@ -597,5 +601,5 @@ if __name__ == '__main__':
     print(f'  YNAB Banco:    €{YNAB_BANK:,.2f}  ← update after each YNAB sync')
     print(f'  YNAB Cash:     €{YNAB_CASH:,.2f}  ← update after each YNAB sync')
     print(f'  Loan tranche 1: €{LOAN_AMT1:,.0f} (fev 2025)')
-    print(f'  Loan tranche 2: €{LOAN_AMT2:,.0f} (prevista)')
+    print(f'  Loan tranche 2: €{LOAN_AMT2:,.0f} (default; live value in Parâmetros B6)')
     print(f'  Dona Ana:       €{DA_TOTAL:,.0f}')
