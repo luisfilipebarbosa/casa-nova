@@ -44,11 +44,11 @@ def load_forecast():
 def load_category_status():
     if not os.path.exists(STATUS_FILE): return {}
     try:
-        with open(STATUS_FILE) as f: return json.load(f)
+        with open(STATUS_FILE, encoding='utf-8') as f: return json.load(f)
     except Exception: return {}
 
 def save_category_status(s):
-    with open(STATUS_FILE, 'w') as f: json.dump(s, f, indent=2, ensure_ascii=False)
+    with open(STATUS_FILE, 'w', encoding='utf-8') as f: json.dump(s, f, indent=2, ensure_ascii=False)
 
 def load_ynab_token():
     """Read the YNAB personal access token from the YNAB_TOKEN environment variable."""
